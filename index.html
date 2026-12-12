@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dompet Ariq — Keuangan Pribadi</title>
+  <meta name="theme-color" content="#064e3b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Crect x='12' y='20' width='40' height='30' rx='7' fill='%23ecfdf5'/%3E%3Cpath d='M16 20l22-9a4 4 0 0 1 5 3l2 6' fill='none' stroke='%23ecfdf5' stroke-width='4' stroke-linejoin='round'/%3E%3Crect x='36' y='29' width='16' height='12' rx='5' fill='%23047857'/%3E%3Ccircle cx='43' cy='35' r='2.5' fill='%23fbbf24'/%3E%3C/svg%3E">
+  <!-- Rapikan alamat: "/index.html" → "/" (hanya saat dibuka lewat server, mis. Live Server)
+       Pasang tema sebelum halaman tampil supaya tidak "berkedip" -->
+  <script>
+    try {
+      if (/^https?:$/.test(location.protocol) && /\/index\.html?$/i.test(location.pathname)) {
+        history.replaceState(null, '', location.pathname.replace(/index\.html?$/i, '') + location.search + location.hash);
+      }
+    } catch (e) {}
+    try {
+      var t = localStorage.getItem('dompetku_tema') ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = t;
+      // Perangkat dengan RAM ≤ 2 GB atau ≤ 2 inti prosesor: animasi latar dihentikan
+      if ((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) {
+        document.documentElement.classList.add('hemat');
+      }
+      var a = localStorage.getItem('dompetku_aksen');
+      if (a && a !== 'zamrud') document.documentElement.dataset.aksen = a;
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Font dimuat tanpa menahan tampilan halaman (halaman langsung tampil, font menyusul) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Caveat:wght@600&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Caveat:wght@600&display=swap"></noscript>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Logo dompet (dipakai ulang lewat <use href="#logo-dompet">) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="gradDompet" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" style="stop-color: var(--aksen, #34d399)"/>
+        <stop offset="1" style="stop-color: var(--mesh-d, #0d9488)"/>
+      </linearGradient>
+      <symbol id="logo-dompet" viewBox="0 0 64 64">
+        <path class="lg-flap" d="M12 22 L40 11 a4 4 0 0 1 5 2.5 L48 22" fill="none" style="stroke: var(--aksen-2, #a7f3d0)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect class="lg-body" x="8" y="20" width="48" height="36" rx="9" fill="url(#gradDompet)"/>
+        <rect class="lg-clasp" x="38" y="31" width="20" height="14" rx="6" style="fill: var(--hero-1, #065f46)"/>
+        <circle class="lg-dot" cx="46" cy="38" r="3" fill="#fbbf24"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ============ INTRO / SPLASH ============
+       Animasi logo setiap web dibuka. Masuk ke dashboard lewat tombol "Masuk"
+       (atau tekan Enter). -->
+  <div class="splash" id="splash" role="dialog" aria-modal="true" aria-label="Selamat datang di Dompet Ariq">
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="splash-grid" aria-hidden="true"></div>
+    <div class="splash-partikel" id="splashPartikel" aria-hidden="true"></div>
+    <div class="splash-inner">
+      <p class="splash-tanggal" id="splashTanggal"></p>
+      <div class="splash-logo">
+        <span class="splash-kartu k1" aria-hidden="true"></span>
+        <span class="splash-kartu k2" aria-hidden="true"></span>
+        <span class="splash-kartu k3" aria-hidden="true"></span>
+        <span class="splash-koin">Rp</span>
+        <svg class="splash-dompet" viewBox="0 0 64 64"><use href="#logo-dompet"/></svg>
+        <span class="splash-kilau"></span>
+        <span class="splash-bayang" aria-hidden="true"></span>
+      </div>
+      <h1 class="splash-nama" id="splashNama">Dompet Ariq</h1>
+      <p class="splash-tag">Atur uang, wujudkan impian</p>
+      <ul class="splash-fitur" aria-label="Fitur">
+        <li><b>📊</b><span>Catat keuangan</span></li>
+        <li><b>🎯</b><span>Target impian</span></li>
+        <li><b>📈</b><span>Investasi</span></li>
+        <li><b>✋</b><span>Rem impulsif</span></li>
+        <li><b>📄</b><span>Laporan PDF &amp; Excel</span></li>
+      </ul>
+      <p class="splash-salam" id="splashSalam"></p>
+<div class="masuk-wrap">
+        <button class="btn-masuk" id="btnMasuk">
+          <span>Masuk</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <p class="splash-hint">atau tekan <kbd>Enter</kbd></p>
+    </div>
+    <p class="splash-kaki">🔒 Data tersimpan di perangkatmu sendiri</p>
+  </div>
+
+  <!-- ============ SIDEBAR / NAVIGASI ============ -->
+  <aside class="sidebar">
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#logo-dompet"/></svg><span>Dompet <b>Ariq</b></span></div>
+    <nav>
+      <span class="nav-pill" id="navPill" aria-hidden="true"></span>
+      <button class="nav-btn active" data-page="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <em><span class="full">Dashboard</span><span class="short">Beranda</span></em>
+      </button>
+      <button class="nav-btn" data-page="transaksi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>
+        <em><span class="full">Transaksi</span><span class="short">Catat</span></em>
+      </button>
+      <button class="nav-btn" data-page="kantong">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.5"/></svg>
+        <em><span class="full">Kantong</span><span class="short">Kantong</span></em>
+      </button>
+      <button class="nav-btn" data-page="target">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+        <em><span class="full">Target Tabungan</span><span class="short">Target</span></em>
+      </button>
+      <button class="nav-btn" data-page="investasi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+        <em><span class="full">Investasi</span><span class="short">Invest</span></em>
+      </button>
+      <button class="nav-btn" data-page="rem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.5 0 9-3.5 9-9V6l-9-4-9 4v7c0 5.5 3.5 9 9 9z"/><path d="M9 12l2 2 4-4"/></svg>
+        <em><span class="full">Rem Impulsif</span><span class="short">Rem</span></em>
+      </button>
+      <button class="nav-btn" data-page="pengaturan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <em><span class="full">Pengaturan</span><span class="short">Atur</span></em>
+      </button>
+    </nav>
+    <div class="profil" title="Profil & skor kesehatan keuangan bulan ini">
+      <span class="avatar" id="pAvatar">A</span>
+      <div><b id="pNama">Ariq</b><small id="pSkor">Skor keuangan –</small></div>
+    </div>
+    <div class="side-box">
+      <small>Berhasil diselamatkan dari belanja impulsif</small>
+      <b class="uang" id="sideHemat">Rp0</b>
+      <small id="sideWish"></small>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <p class="muted" id="pageSub"></p>
+      </div>
+      <div class="top-actions">
+        <div class="month-nav" role="group" aria-label="Pilih bulan">
+          <button class="mn-btn" id="blnPrev" aria-label="Bulan sebelumnya">‹</button>
+          <button class="mn-label" id="blnLabel" title="Klik untuk kembali ke bulan ini"></button>
+          <button class="mn-btn" id="blnNext" aria-label="Bulan berikutnya">›</button>
+        </div>
+        <button class="theme-btn" id="btnUnduh" title="Unduh laporan (PDF, Excel, CSV)" aria-label="Unduh laporan">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        </button>
+        <button class="theme-btn" id="btnTema" title="Ganti tema terang/gelap" aria-label="Ganti tema">🌙</button>
+        <button class="btn primary" id="btnTambah" title="Tambah transaksi (tombol N)">+ Transaksi</button>
+      </div>
+    </header>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="page active" id="page-dashboard">
+      <div class="alert" id="gajiAlert" hidden>
+        <span>💼 Gaji bulan ini belum dicatat sebagai uang masuk.</span>
+        <button class="btn small primary" id="btnCatatGaji">Catat gaji bersih</button>
+      </div>
+      <div class="alert warn" id="setupAlert" hidden>
+        <span>👋 Mulai dengan mengisi gaji, potongan, dan pembagian kantong di Pengaturan.</span>
+        <button class="btn small" data-goto="pengaturan">Buka Pengaturan</button>
+      </div>
+
+      <div class="hero">
+        <div class="hero-mesh" aria-hidden="true"></div>
+        <div class="hero-main">
+          <div class="hero-atas">
+            <p class="label">Uang Keseluruhan</p>
+            <button class="btn-privasi" id="btnPrivasi" title="Sembunyikan / tampilkan nominal" aria-label="Sembunyikan nominal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="mata-buka" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle class="mata-buka" cx="12" cy="12" r="3"/><path class="mata-tutup" d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+            </button>
+          </div>
+          <p class="big uang" id="dTotal">Rp0</p>
+          <div class="hero-split">
+            <div><small>Kas / dompet</small><b class="uang" id="dKas">Rp0</b></div>
+            <div><small>🏦 Tabungan</small><b class="uang" id="dTab">Rp0</b></div>
+            <div><small>🛟 Dana Darurat</small><b class="uang" id="dDar">Rp0</b></div>
+            <div><small>📈 Investasi · <span id="dInvestJml">0 aset</span></small><b class="uang" id="dInvest">Rp0</b></div>
+          </div>
+        </div>
+        <div class="hero-note">
+          <p class="label">📝 Catatan hari ini</p>
+          <p id="noteToday" class="note-text"></p>
+          <button class="link light" id="btnNextNote">Catatan lain →</button>
+        </div>
+      </div>
+
+      <div class="quick-wrap">
+        <p class="quick-title">⚡ Catat cepat</p>
+        <div class="quick" id="dQuick"></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat" style="--c:#0f766e">
+          <div class="stat-top"><span class="stat-ikon">💼</span><span class="delta" id="dGajiD"></span></div>
+          <small>Gaji per Bulan</small><b class="uang" id="dGaji">Rp0</b><span>Gaji pokok dari Pengaturan</span>
+        </div>
+        <div class="stat" style="--c:#475569">
+          <div class="stat-top"><span class="stat-ikon">🧮</span><span class="delta" id="dKotorD"></span></div>
+          <small>Uang Kotor</small><b class="uang" id="dKotor">Rp0</b><span>Gaji + pemasukan lain, sebelum potongan</span>
+          <svg class="spark" id="dKotorS" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+        <div class="stat" style="--c:#059669">
+          <div class="stat-top"><span class="stat-ikon">✨</span><span class="delta" id="dBersihD"></span></div>
+          <small>Uang Bersih</small><b class="uang" id="dBersih">Rp0</b><span>Setelah potongan, dasar pembagian kantong</span>
+          <svg class="spark" id="dBersihS" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+        <div class="stat" style="--c:#16a34a">
+          <div class="stat-top"><span class="stat-ikon">📥</span><span class="delta" id="dMasukD"></span></div>
+          <small>Uang Masuk</small><b id="dMasuk" class="pos uang">Rp0</b><span>Yang tercatat masuk bulan ini</span>
+          <svg class="spark" id="dMasukS" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+        <div class="stat" style="--c:#dc2626">
+          <div class="stat-top"><span class="stat-ikon">📤</span><span class="delta" id="dKeluarD"></span></div>
+          <small>Uang Keluar</small><b id="dKeluar" class="neg uang">Rp0</b><span>Pengeluaran bulan ini (di luar tabungan)</span>
+          <svg class="spark" id="dKeluarS" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+        <div class="stat" style="--c:#2563eb">
+          <div class="stat-top"><span class="stat-ikon">💰</span><span class="delta" id="dSisaD"></span></div>
+          <small>Sisa Bulan Ini</small><b class="uang" id="dSisa">Rp0</b><span id="dSisaHint">Masuk − keluar − yang ditabung</span>
+          <svg class="spark" id="dSisaS" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card health">
+          <div class="card-head"><h2><span class="hb">💚</span>Kesehatan keuangan</h2><span class="muted small" id="hBulan"></span></div>
+          <div class="health-top">
+            <div class="ring skor" id="hSkor"><span><b id="hAngka">0</b><small>/100</small></span></div>
+            <div class="health-teks">
+              <b id="hLabel">—</b>
+              <p class="muted small" id="hKet"></p>
+            </div>
+          </div>
+          <div class="health-parts" id="hParts"></div>
+          <ul class="insight" id="hInsight"></ul>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2><span class="hb">📅</span>Kalender pengeluaran</h2><span class="muted small" id="kalInfo"></span></div>
+          <div class="kal-head"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
+          <div class="kal" id="dKal"></div>
+          <div class="kal-legend"><span>Sedikit</span><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i><span>Banyak</span><span class="muted">· klik tanggal untuk lihat rinciannya</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2><span class="hb">🎯</span>Target tabungan</h2><button class="link" data-goto="target">Semua →</button></div>
+        <div id="dTarget" class="kantong-mini target-mini"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2><span class="hb">🍩</span>Pengeluaran per kategori</h2><span class="muted small" id="dDonutBulan"></span></div>
+          <div class="donut-wrap">
+            <div class="donut" id="dDonut">
+              <div class="donut-center"><small>Total keluar</small><b id="dDonutTotal">Rp0</b></div>
+            </div>
+            <ul class="legend" id="dLegend"></ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2><span class="hb">📊</span>Tren 6 bulan</h2></div>
+          <div class="tren" id="dTren"></div>
+          <div class="tren-legend">
+            <span><i style="background:var(--primary)"></i>Uang masuk</span>
+            <span><i style="background:var(--danger)"></i>Uang keluar</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2><span class="hb">👛</span>Kantong bulan ini</h2><button class="link" data-goto="kantong">Detail →</button></div>
+          <div id="dKantong" class="kantong-mini"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2><span class="hb">🧾</span>Transaksi terakhir</h2><button class="link" data-goto="transaksi">Semua →</button></div>
+          <ul id="dRecent" class="trx-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TRANSAKSI ============ -->
+    <section class="page" id="page-transaksi">
+      <div class="banner banner-transaksi" style="--b1:#1d4ed8;--b2:#0891b2">
+        <div class="banner-teks">
+          <p class="banner-label">Arus uang</p>
+          <h2 class="banner-judul">Catatan transaksi</h2>
+          <p class="banner-sub">Semua uang masuk & keluar, dikelompokkan per hari.</p>
+        </div>
+        <div class="banner-ilus"><svg viewBox="0 0 160 130" aria-hidden="true"><circle cx="58" cy="66" r="44" fill="rgba(255,255,255,.12)"/><circle cx="112" cy="56" r="30" fill="rgba(255,255,255,.1)"/>
+<g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M46 92V44M30 60l16-16 16 16" opacity=".95"/><path d="M84 40v48M68 72l16 16 16-16" opacity=".6"/></g>
+<circle cx="128" cy="98" r="14" fill="#fbbf24"/><text x="128" y="103" text-anchor="middle" font-size="12" font-weight="800" fill="#78350f">Rp</text></svg></div>
+        <div class="banner-tiles">
+          <div class="btile"><small>Uang masuk</small><b class="pos" id="tMasuk">Rp0</b></div>
+          <div class="btile"><small>Uang keluar</small><b class="neg" id="tKeluar">Rp0</b></div>
+          <div class="btile"><small>Selisih</small><b class="" id="tSelisih">Rp0</b></div>
+          <div class="btile"><small>Jumlah transaksi</small><b id="tJumlah">0</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="filters">
+          <select id="fTipe">
+            <option value="">Semua tipe</option>
+            <option value="masuk">Uang masuk</option>
+            <option value="keluar">Uang keluar</option>
+          </select>
+          <select id="fKat"></select>
+          <input type="search" id="fCari" placeholder="🔍 Cari keterangan…">
+          <button class="chip-filter" id="fTglChip" hidden title="Hapus filter tanggal"></button>
+        </div>
+        <div class="trx-groups" id="tList"></div>
+        <div class="empty-state" id="tEmpty" hidden>
+          <span class="empty-ikon">🧾</span>
+          <b>Belum ada transaksi di sini</b>
+          <p class="muted small">Coba ganti filter atau bulan, atau catat transaksi baru.</p>
+          <button class="btn primary small" data-tambah>+ Tambah transaksi</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ KANTONG ============ -->
+    <section class="page" id="page-kantong">
+      <div class="banner banner-kantong" style="--b1:#b45309;--b2:#ea580c">
+        <div class="banner-teks">
+          <p class="banner-label">Kantong anggaran</p>
+          <h2 class="banner-judul">Pembagian uang bersih</h2>
+          <p class="banner-sub" id="kBase"></p>
+        </div>
+        <div class="banner-ilus"><svg viewBox="0 0 160 130" aria-hidden="true"><circle cx="122" cy="28" r="13" fill="#fde68a"/><circle cx="102" cy="16" r="9" fill="#fcd34d" opacity=".8"/>
+<path d="M30 44h100l-8 66a10 10 0 0 1-10 9H48a10 10 0 0 1-10-9z" fill="rgba(255,255,255,.22)"/><path d="M30 44h100v12H30z" fill="rgba(255,255,255,.35)" rx="4"/>
+<path d="M58 76c0 12 44 12 44 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/><circle cx="66" cy="62" r="4" fill="#fff"/><circle cx="94" cy="62" r="4" fill="#fff"/></svg></div>
+        <div class="banner-lebar">
+          <div class="alloc-bar" id="allocBar"></div>
+          <div class="alloc-legend" id="allocLegend"></div>
+        </div>
+      </div>
+      <div class="kantong-grid" id="kGrid"></div>
+    </section>
+
+    <!-- ============ TARGET TABUNGAN ============ -->
+    <section class="page" id="page-target">
+      <div class="banner banner-target" style="--b1:#be185d;--b2:#7c3aed">
+        <div class="banner-teks">
+          <p class="banner-label">Target tabungan</p>
+          <h2 class="banner-judul">Wujudkan impianmu</h2>
+          <p class="banner-sub">Uang target diambil dari saldo tabungan. Pilih targetnya saat “Setor ke Tabungan”.</p>
+          <button class="btn btn-banner" data-gbaru>+ Target baru</button>
+        </div>
+        <div class="banner-ilus"><svg viewBox="0 0 160 130" aria-hidden="true"><circle cx="72" cy="68" r="50" fill="rgba(255,255,255,.14)"/><circle cx="72" cy="68" r="35" fill="rgba(255,255,255,.2)"/><circle cx="72" cy="68" r="20" fill="rgba(255,255,255,.35)"/><circle cx="72" cy="68" r="8" fill="#fff"/>
+<path d="M76 64l52-40" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/><path d="M128 24l-2 16 14-14z M128 24l-16 2 14-14z" fill="#fde68a"/><path d="M122 18l10 0 0 10" fill="none" stroke="#fde68a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="banner-tiles">
+          <div class="btile"><small>Total target</small><b class="" id="gTotal">Rp0</b><span id="gTotalHint"></span></div>
+          <div class="btile"><small>Sudah terkumpul</small><b class="" id="gKumpul">Rp0</b><span id="gKumpulHint"></span></div>
+          <div class="btile"><small>Belum dialokasikan</small><b class="" id="gBebas">Rp0</b><span id="gBebasHint"></span></div>
+        </div>
+      </div>
+
+      <div class="goal-grid" id="gGrid"></div>
+
+      <details class="card selesai-wrap" id="gSelesaiWrap" hidden>
+        <summary>🏆 Target tercapai (<span id="gSelesaiJml">0</span>)</summary>
+        <ul class="selesai-list" id="gSelesai"></ul>
+      </details>
+    </section>
+
+    <!-- ============ INVESTASI ============ -->
+    <section class="page" id="page-investasi">
+      <div class="banner banner-investasi" style="--b1:#312e81;--b2:#4338ca">
+        <div class="banner-teks">
+          <p class="banner-label">Portofolio</p>
+          <h2 class="banner-judul">Investasi kamu</h2>
+          <p class="banner-sub">Saham, reksa dana, emas, crypto, deposito, obligasi, atau apa pun. Tambahkan sendiri.</p>
+          <button class="btn btn-banner" data-ibaru>+ Tambah investasi</button>
+        </div>
+        <div class="banner-ilus"><svg viewBox="0 0 160 130" aria-hidden="true"><rect x="22" y="78" width="20" height="36" rx="5" fill="rgba(255,255,255,.25)"/><rect x="52" y="60" width="20" height="54" rx="5" fill="rgba(255,255,255,.32)"/><rect x="82" y="68" width="20" height="46" rx="5" fill="rgba(255,255,255,.25)"/><rect x="112" y="38" width="20" height="76" rx="5" fill="rgba(255,255,255,.4)"/>
+<path d="M20 66l32-22 30 12 46-38" fill="none" stroke="#a5f3fc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M114 16h16v16" fill="none" stroke="#a5f3fc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="banner-tiles">
+          <div class="btile"><small>Total nilai</small><b class="" id="iTotal">Rp0</b><span id="iTotalHint"></span></div>
+          <div class="btile"><small>Modal bersih</small><b class="" id="iModal">Rp0</b><span>Total setor − total tarik</span></div>
+          <div class="btile"><small>Untung / rugi</small><b class="" id="iUntung">Rp0</b><span id="iUntungHint"></span></div>
+        </div>
+        <div class="banner-lebar">
+          <p class="komposisi-judul">Komposisi portofolio</p>
+          <div class="alloc-bar" id="iKomposisi"></div>
+          <div class="alloc-legend" id="iLegend"></div>
+        </div>
+      </div>
+
+      <div class="invest-grid" id="iGrid"></div>
+
+      <div class="card">
+        <h2><span class="hb">💡</span>Cara pakai</h2>
+        <ol class="howto">
+          <li><b>Tambah investasi</b> untuk setiap aset yang kamu punya: saham, reksa dana, emas, crypto, deposito, obligasi, P2P, properti, dan lainnya.</li>
+          <li><b>Top up</b> setiap kali kamu memindahkan uang ke investasi itu. Kas berkurang dan modal investasi bertambah.</li>
+          <li><b>Update nilai</b> secara rutin (misalnya tiap akhir pekan) dengan menyalin total nilai portofolio dari aplikasinya. Untung/rugi dihitung dari nilai ini dikurangi modal.</li>
+          <li><b>Tarik</b> saat kamu mencairkan uang. Uangnya kembali ke kas.</li>
+          <li>Sudah punya investasi sebelum pakai web ini? Isi <b>modal awal</b> saat menambah investasinya (atau lewat tombol ✏️), lalu update nilainya.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ REM IMPULSIF ============ -->
+    <section class="page" id="page-rem">
+      <div class="banner banner-rem" style="--b1:#c2410c;--b2:#e11d48">
+        <div class="banner-teks">
+          <p class="banner-label">Rem impulsif</p>
+          <h2 class="banner-judul">Tahan dulu, pikir lagi</h2>
+          <p class="banner-sub">Masukkan keinginan ke wishlist, tunggu masa tenangnya, baru putuskan.</p>
+        </div>
+        <div class="banner-ilus"><svg viewBox="0 0 160 130" aria-hidden="true"><path d="M80 10l46 18v34c0 30-20 50-46 58-26-8-46-28-46-58V28z" fill="rgba(255,255,255,.2)"/><path d="M80 26l32 12v24c0 21-14 35-32 41-18-6-32-20-32-41V38z" fill="rgba(255,255,255,.25)"/>
+<path d="M66 66V50a5 5 0 0 1 10 0v12M76 60V44a5 5 0 0 1 10 0v18M86 60V48a5 5 0 0 1 10 0v24c0 10-7 16-16 16h-2c-7 0-11-4-14-9l-8-13a5 5 0 0 1 8-6l6 7" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="banner-tiles">
+          <div class="btile"><small>Uang diselamatkan</small><b class="pos" id="rHemat">Rp0</b><span>Dari barang yang gak jadi dibeli</span></div>
+          <div class="btile"><small>Wishlist menunggu</small><b id="rWishCount">0</b><span id="rWishTotal">Rp0</span></div>
+          <div class="btile"><small>Aturan kamu</small><b id="rAturan">—</b><span id="rAturanHint"></span></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2><span class="hb">⏳</span>Wishlist masa tunggu</h2></div>
+          <p class="muted small">Pengen beli sesuatu? Masukkan dulu ke sini. Tombol beli baru aktif setelah masa tunggu lewat.</p>
+          <form id="fWish" class="stack">
+            <input id="wNama" placeholder="Nama barang" maxlength="60" required>
+            <div class="row-2">
+              <input id="wHarga" class="rp-input" inputmode="numeric" placeholder="Harga (Rp)" required>
+              <select id="wKat"></select>
+            </div>
+            <input id="wAlasan" placeholder="Kenapa kamu mau beli ini?" maxlength="120">
+            <button class="btn primary">Tambah ke wishlist</button>
+          </form>
+          <ul class="wish-list" id="wList"></ul>
+        </div>
+
+        <div class="stack-col">
+          <div class="card">
+            <div class="card-head"><h2><span class="hb">🧮</span>Harga ini = berapa jam kerja?</h2></div>
+            <input id="calcHarga" class="rp-input" inputmode="numeric" placeholder="Masukkan harga barang">
+            <p class="calc-out" id="calcOut">Isi harga untuk melihat berapa lama kamu harus bekerja.</p>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2><span class="hb">📝</span>Catatan anti impulsif</h2></div>
+            <form id="fNote" class="inline-form">
+              <input id="nText" placeholder="Tulis pengingat untuk dirimu…" maxlength="140" required>
+              <button class="btn primary">Tambah</button>
+            </form>
+            <ul class="note-list" id="nList"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PENGATURAN ============ -->
+    <section class="page" id="page-pengaturan">
+      <div class="banner banner-pengaturan" style="--b1:var(--hero-1);--b2:var(--hero-2)">
+        <div class="banner-teks banner-profil">
+          <span class="avatar besar" id="setAvatar">A</span>
+          <div>
+            <p class="banner-label">Profil</p>
+            <h2 class="banner-judul" id="setNama">Ariq</h2>
+            <p class="banner-sub" id="setInfo">Atur gaji, kantong, target, dan tampilan web di sini.</p>
+          </div>
+        </div>
+        <div class="banner-ilus"><svg viewBox="0 0 160 130" aria-hidden="true"><circle cx="86" cy="64" r="44" fill="rgba(255,255,255,.12)"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M30 40h70M30 64h46M30 88h82" opacity=".55"/></g>
+<circle cx="112" cy="40" r="11" fill="#fff"/><circle cx="88" cy="64" r="11" fill="#fde68a"/><circle cx="124" cy="88" r="11" fill="#fff"/></svg></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="hb">🎨</span>Tampilan</h2>
+        <p class="muted small">Pilih warna tema favoritmu. Langsung berubah dan tersimpan otomatis.</p>
+        <div class="aksen-grid" id="aksenGrid" role="radiogroup" aria-label="Warna tema">
+          <button type="button" class="aksen" data-aksen="zamrud" style="--s1:#059669;--s2:#0ea5e9"><i></i><span>Zamrud</span></button>
+          <button type="button" class="aksen" data-aksen="samudra" style="--s1:#2563eb;--s2:#06b6d4"><i></i><span>Samudra</span></button>
+          <button type="button" class="aksen" data-aksen="senja" style="--s1:#ea580c;--s2:#f43f5e"><i></i><span>Senja</span></button>
+          <button type="button" class="aksen" data-aksen="anggur" style="--s1:#7c3aed;--s2:#ec4899"><i></i><span>Anggur</span></button>
+          <button type="button" class="aksen" data-aksen="mawar" style="--s1:#db2777;--s2:#a855f7"><i></i><span>Mawar</span></button>
+        </div>
+        <div class="tema-pilih">
+          <span class="muted small">Mode</span>
+          <button type="button" class="tema-opsi" data-tema="light">☀️ Terang</button>
+          <button type="button" class="tema-opsi" data-tema="dark">🌙 Gelap</button>
+        </div>
+      </div>
+
+      <form id="fSet" class="settings">
+        <div class="card">
+          <h2><span class="hb">💼</span>Profil, gaji & potongan</h2>
+          <div class="form-grid">
+            <label>Nama panggilan<input id="sNama" maxlength="30" placeholder="Ariq"><small>Untuk sapaan di dashboard</small></label>
+            <label>Gaji pokok per bulan (kotor)<input class="rp-input" id="sGaji" inputmode="numeric" placeholder="0"></label>
+            <label>Total potongan per bulan<input class="rp-input" id="sPotongan" inputmode="numeric" placeholder="0"><small>Pajak, BPJS, cicilan wajib, dll.</small></label>
+            <label>Jam kerja per bulan<input type="number" id="sJam" min="1" max="400"><small>Untuk hitung "harga = berapa jam kerja"</small></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span class="hb">💰</span>Saldo awal</h2>
+          <p class="muted small">Uang yang sudah kamu punya sebelum mulai mencatat di sini.</p>
+          <div class="form-grid">
+            <label>Kas / dompet / rekening harian<input class="rp-input" id="sSaldo" inputmode="numeric" placeholder="0"></label>
+            <label>Tabungan<input class="rp-input" id="sSaldoTab" inputmode="numeric" placeholder="0"></label>
+            <label>Dana darurat<input class="rp-input" id="sSaldoDar" inputmode="numeric" placeholder="0"></label>
+            
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span class="hb">👛</span>Pembagian kantong (% dari uang bersih)</h2>
+          <div class="alloc-inputs" id="sAlokasi"></div>
+          <p class="alloc-sum" id="sAlokSum"></p>
+        </div>
+
+        <div class="card">
+          <h2><span class="hb">🎯</span>Target & rem impulsif</h2>
+          <div class="form-grid">
+            <label>Target tabungan<input class="rp-input" id="sTargetTab" inputmode="numeric" placeholder="0"></label>
+            <label>Target dana darurat<input class="rp-input" id="sTargetDar" inputmode="numeric" placeholder="0"><small>Umumnya 3–6× pengeluaran bulanan</small></label>
+            <label>Peringatan impulsif mulai dari<input class="rp-input" id="sBatas" inputmode="numeric" placeholder="100.000"><small>Untuk kategori Diri Sendiri, Jajan, Kebutuhan Lain</small></label>
+            <label>Masa tunggu wishlist (hari)<input type="number" id="sHari" min="1" max="60"></label>
+          </div>
+        </div>
+
+        <div class="save-bar"><button class="btn primary">Simpan pengaturan</button></div>
+      </form>
+
+      <div class="card">
+        <h2><span class="hb">🗄️</span>Data & backup</h2>
+        <p class="muted small">Semua data tersimpan di Local Storage browser ini. Kalau cache browser dihapus atau pindah perangkat, data bisa hilang, jadi rutin backup ya.</p>
+        <div class="btn-row">
+          <button class="btn primary" data-unduh>📄 Unduh laporan (PDF / Excel / CSV)</button>
+          <button class="btn" id="btnExport">⬇️ Export backup (.json)</button>
+          <button class="btn" id="btnSalin">📋 Salin data backup</button>
+          <label class="btn">⬆️ Import backup<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
+          <button class="btn danger-ghost" id="btnReset">🗑️ Hapus semua data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ MODAL TRANSAKSI ============ -->
+  <div class="modal" id="mTrx" hidden>
+    <div class="modal-box">
+      <div class="modal-head"><h3 id="mTrxTitle">Tambah Transaksi</h3><button class="x" data-close>×</button></div>
+      <form id="fTrx" class="stack">
+        <div class="seg seg-tipe">
+          <label><input type="radio" name="tipe" value="keluar" checked><span>Uang Keluar</span></label>
+          <label><input type="radio" name="tipe" value="masuk"><span>Uang Masuk</span></label>
+        </div>
+        <div class="jumlah-wrap">
+          <label for="trxJumlah" class="jumlah-label">Jumlah</label>
+          <div class="jumlah-box"><span class="jumlah-rp">Rp</span><input class="rp-input big-input" id="trxJumlah" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+          <div class="nominal-cepat" id="nominalCepat">
+            <button type="button" data-tambahnominal="10000">+10rb</button>
+            <button type="button" data-tambahnominal="20000">+20rb</button>
+            <button type="button" data-tambahnominal="50000">+50rb</button>
+            <button type="button" data-tambahnominal="100000">+100rb</button>
+            <button type="button" data-tambahnominal="500000">+500rb</button>
+            <button type="button" data-tambahnominal="0" class="nc-hapus" title="Kosongkan">↺</button>
+          </div>
+        </div>
+        <div>
+          <p class="jumlah-label">Kategori</p>
+          <div class="kat-grid" id="trxKatGrid" role="radiogroup" aria-label="Kategori"></div>
+          <select id="trxKat" class="sr-only" tabindex="-1" aria-hidden="true"></select>
+        </div>
+        <label id="trxTujuanWrap" hidden>Untuk target tabungan<select id="trxTujuan"></select></label>
+        <div class="row-2">
+          <label>Tanggal<input type="date" id="trxTgl" required></label>
+          <label>Keterangan<input id="trxKet" maxlength="80" placeholder="mis. Isi bensin"></label>
+        </div>
+        <p class="hint" id="trxHint"></p>
+        <div class="modal-foot">
+          <button type="button" class="btn ghost" data-close>Batal</button>
+          <button class="btn primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODAL REM IMPULSIF ============ -->
+  <div class="modal" id="mImpuls" hidden>
+    <div class="modal-box impuls">
+      <div class="impuls-head">
+        <span class="big-emoji">✋</span>
+        <div><h3>Tunggu sebentar…</h3><p class="muted">Cek dulu sebelum uangnya keluar.</p></div>
+        <button class="x" data-close>×</button>
+      </div>
+      <div class="impuls-info" id="impInfo"></div>
+      <p class="impuls-warn" id="impWarn" hidden></p>
+      <p class="impuls-goal" id="impGoal" hidden></p>
+      <blockquote id="impNote"></blockquote>
+      <p class="small muted">Centang semua kalau memang jujur:</p>
+      <div class="checklist" id="impCheck"></div>
+      <div class="modal-foot wrap">
+        <button class="btn primary" id="impBatal">Gak jadi beli 💪</button>
+        <button class="btn soft" id="impTunda">Tunda ke wishlist</button>
+        <button class="btn danger" id="impTetap" disabled>Tetap beli</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL UPDATE NILAI INVESTASI ============ -->
+  <div class="modal" id="mNilai" hidden>
+    <div class="modal-box small-box">
+      <div class="modal-head"><h3 id="mNilaiTitle">Update nilai</h3><button class="x" data-close>×</button></div>
+      <form id="fNilai" class="stack">
+        <p class="muted small" id="nvInfo"></p>
+        <label>Nilai portofolio sekarang (Rp)<input class="rp-input big-input" id="nvNilai" inputmode="numeric" placeholder="0" autocomplete="off"></label>
+        <label id="nvReturnWrap">Imbal hasil per tahun (%), opsional
+          <input type="text" id="nvReturn" inputmode="decimal" placeholder="mis. 4,5">
+          <small class="muted">Untuk deposito, obligasi, atau reksa dana: lihat angka return/bunga per tahun di aplikasinya.</small>
+        </label>
+        <div class="modal-foot">
+          <button type="button" class="btn ghost" data-close>Batal</button>
+          <button class="btn primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODAL TARGET TABUNGAN ============ -->
+  <div class="modal" id="mTarget" hidden>
+    <div class="modal-box">
+      <div class="modal-head"><h3 id="mTargetTitle">Target Tabungan Baru</h3><button class="x" data-close>×</button></div>
+      <form id="fTarget" class="stack">
+        <label>Mau nabung untuk apa?<input id="tgNama" maxlength="50" placeholder="mis. Motor Vario, Laptop kuliah, Liburan Bali"></label>
+        <label>Jenis<select id="tgJenis"></select></label>
+        <div class="row-2">
+          <label>Target tercapai bulan<select id="tgBulan"></select></label>
+          <label>Tahun<select id="tgTahun"></select></label>
+        </div>
+        <label>Jumlah uang yang dibutuhkan (Rp)<input class="rp-input big-input" id="tgTarget" inputmode="numeric" placeholder="0" autocomplete="off"></label>
+        <label>Sudah terkumpul (opsional)<input class="rp-input" id="tgAwal" inputmode="numeric" placeholder="0"><small class="muted" id="tgAwalHint"></small></label>
+        <label>Kenapa kamu mau ini? (opsional)<input id="tgCatatan" maxlength="120" placeholder="Biar semangat nabung 😄"></label>
+        <div class="gambar-pilih">
+          <p class="jumlah-label">Gambar impian (opsional)</p>
+          <div class="gambar-prev" id="tgGambarPrev">
+            <span class="gambar-kosong">🖼️<small>Tambahkan foto barang impianmu supaya makin semangat nabung</small></span>
+            <button type="button" class="gambar-hapus" id="tgHapusGambar" hidden title="Hapus gambar" aria-label="Hapus gambar">✕</button>
+          </div>
+          <div class="gambar-aksi">
+            <button type="button" class="btn small" id="tgPilihGambar">📷 Pilih foto</button>
+            <input type="file" id="tgFile" accept="image/*" hidden>
+            <input id="tgUrl" placeholder="atau tempel link gambar (https://…)" inputmode="url" autocomplete="off">
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn danger-ghost" id="tgHapus" hidden>Hapus</button>
+          <span style="flex:1"></span>
+          <button type="button" class="btn ghost" data-close>Batal</button>
+          <button class="btn primary">Simpan target</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODAL UNDUH LAPORAN ============ -->
+  <div class="modal" id="mEkspor" hidden>
+    <div class="modal-box">
+      <div class="modal-head"><h3>📄 Unduh laporan</h3><button class="x" data-close>×</button></div>
+      <form id="fEkspor" class="stack">
+        <p class="muted small">Pilih format file dan periode laporan.</p>
+        <div class="format-grid">
+          <label class="format-card"><input type="radio" name="format" value="pdf" checked>
+            <span class="fc-ikon" style="--c:#dc2626">PDF</span><b>PDF</b><small>Laporan rapi siap cetak / dibagikan</small></label>
+          <label class="format-card"><input type="radio" name="format" value="xlsx">
+            <span class="fc-ikon" style="--c:#16a34a">XLS</span><b>Excel</b><small>Beberapa sheet tertata + rumus total</small></label>
+          <label class="format-card"><input type="radio" name="format" value="csv">
+            <span class="fc-ikon" style="--c:#2563eb">CSV</span><b>CSV</b><small>Daftar transaksi untuk Google Sheets, dll.</small></label>
+          <label class="format-card"><input type="radio" name="format" value="json">
+            <span class="fc-ikon" style="--c:#7c3aed">{ }</span><b>Backup</b><small>File .json untuk dipulihkan lagi</small></label>
+        </div>
+        <label>Periode
+          <select id="ekPeriode">
+            <option value="bulan" id="ekOpsiBulan">Bulan yang dipilih</option>
+            <option value="semua">Semua data</option>
+          </select>
+        </label>
+        <p class="hint" id="ekHint"></p>
+        <div class="modal-foot">
+          <button type="button" class="btn ghost" data-close>Batal</button>
+          <button class="btn primary" id="ekTombol">Unduh</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODAL TAMBAH / UBAH INVESTASI ============ -->
+  <div class="modal" id="mInvest" hidden>
+    <div class="modal-box">
+      <div class="modal-head"><h3 id="ivJudul">Tambah Investasi</h3><button class="x" data-close>×</button></div>
+      <form id="fInvest" class="stack">
+        <div class="iv-atas">
+          <span class="iv-ikon" id="ivIkon">🥇</span>
+          <label>Nama investasi<input id="ivNama" maxlength="40" placeholder="mis. Emas Antam, Bitcoin, Deposito BCA" autocomplete="off"></label>
+        </div>
+        <div class="row-2">
+          <label>Jenis<select id="ivJenis"></select></label>
+          <label>Platform / tempat<input id="ivSub" maxlength="40" placeholder="mis. Pegadaian"></label>
+        </div>
+        <div>
+          <p class="jumlah-label">Warna</p>
+          <div class="swatch-grid" id="ivWarna"></div>
+        </div>
+        <label>Modal awal (opsional)<input class="rp-input" id="ivModal" inputmode="numeric" placeholder="0"><small class="muted" id="ivModalHint"></small></label>
+        <div class="modal-foot">
+          <button type="button" class="btn danger-ghost" id="ivHapus" hidden>Hapus</button>
+          <span style="flex:1"></span>
+          <button type="button" class="btn ghost" data-close>Batal</button>
+          <button class="btn primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODAL KONFIRMASI ============ -->
+  <div class="modal" id="mKonfirm" hidden>
+    <div class="modal-box small-box">
+      <h3 id="kJudul">Yakin?</h3>
+      <p id="kTeks" class="muted"></p>
+      <div class="modal-foot">
+        <button class="btn ghost" id="kTidak">Batal</button>
+        <button class="btn danger" id="kYa">Ya, lanjut</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="cihuy.js"></script>
+</body>
+</html>
